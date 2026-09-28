@@ -4,7 +4,7 @@ import { Header } from '../components/Header'
 import { footer, site } from '../content'
 import styles from './PrivacyPage.module.css'
 
-const UPDATED = '26 de septiembre de 2026'
+const UPDATED = '28 de septiembre de 2026'
 
 export function PrivacyPage() {
   return (
@@ -65,21 +65,41 @@ export function PrivacyPage() {
             madres o tutores. No dirigimos publicidad conductual a niños.
           </p>
 
-          <h2>5. Encargados y transferencias</h2>
+          <h2>5. Uso de imagen de alumnos</h2>
           <p>
-            El sitio se aloza en infraestructura contratada por el dojo. Si aceptas Google Analytics,
+            Publicamos fotos o videos de alumnos en este sitio y en nuestras redes solo si el
+            alumno (o su padre, madre o tutor/a, si es menor de edad) autorizó la publicación de su
+            imagen. Registramos esa autorización, y también la negativa, en{' '}
+            <a href="https://dojirapp.cl/autorizaciones" target="_blank" rel="noreferrer">
+              Dojirapp
+            </a>{' '}
+            o en un formulario firmado.
+          </p>
+          <ul>
+            <li>No publicamos datos que permitan ubicar al alumno (colegio, domicilio, contacto).</li>
+            <li>En menores evitamos nombrar o etiquetar sin necesidad.</li>
+            <li>
+              Puedes revocar la autorización cuando quieras escribiendo a{' '}
+              <a href={`mailto:${footer.email}`}>{footer.email}</a> o desde Dojirapp. Retiraremos
+              el material que controlamos en un plazo objetivo de 10 días hábiles.
+            </li>
+          </ul>
+
+          <h2>6. Encargados y transferencias</h2>
+          <p>
+            El sitio se aloja en infraestructura contratada por el dojo. Si aceptas Google Analytics,
             Google puede tratar datos en el extranjero bajo sus términos y las salvaguardas
             aplicables. Usamos YouTube en modo <code>youtube-nocookie</code> cuando es posible.
           </p>
 
-          <h2>6. Conservación</h2>
+          <h2>7. Conservación</h2>
           <p>
             Mensajes de contacto: el tiempo necesario para responder y dar seguimiento (hasta 24
             meses). Cuentas admin: mientras el servicio esté activo. Analítica: según la
             configuración del proveedor o contadores locales del navegador.
           </p>
 
-          <h2>7. Derechos (ARCO+)</h2>
+          <h2>8. Derechos (ARCO+)</h2>
           <p>
             Puedes solicitar acceso, rectificación, cancelación, oposición, portabilidad y
             limitación escribiendo a <a href={`mailto:${footer.email}`}>{footer.email}</a>.
@@ -87,7 +107,7 @@ export function PrivacyPage() {
             Agencia de Protección de Datos Personales cuando opere, o ante tribunales competentes.
           </p>
 
-          <h2>8. Cookies</h2>
+          <h2>9. Cookies</h2>
           <p>
             Esenciales para el admin. Analítica solo con tu aceptación en el aviso del sitio. Puedes
             cambiar de opinión borrando los datos del sitio en tu navegador.
