@@ -40,6 +40,8 @@ declare module 'express-session' {
 }
 
 const app = express()
+// Behind Caddy: without this, express-session will not issue a secure cookie over the proxied HTTP hop.
+if (cookieSecure) app.set('trust proxy', 1)
 
 app.use(
   cors({
