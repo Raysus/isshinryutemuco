@@ -4,7 +4,7 @@ import { Header } from '../components/Header'
 import { footer, site } from '../content'
 import styles from './PrivacyPage.module.css'
 
-const UPDATED = '28 de septiembre de 2026'
+const UPDATED = '30 de septiembre de 2026'
 
 export function PrivacyPage() {
   return (
@@ -35,6 +35,10 @@ export function PrivacyPage() {
               solo con consentimiento).
             </li>
             <li>Cookies/sesión técnicas del panel admin.</li>
+            <li>
+              Registro de accesos al sitio: dirección IP, fecha y hora, página visitada, navegador y
+              país aproximado, para seguridad y para detectar abusos.
+            </li>
           </ul>
           <p>
             No operamos una ficha de alumnos en este sitio web público. Los datos de alumnos de la
@@ -87,7 +91,9 @@ export function PrivacyPage() {
 
           <h2>6. Encargados y transferencias</h2>
           <p>
-            El sitio se aloja en infraestructura contratada por el dojo. Si aceptas Google Analytics,
+            El sitio se aloja en infraestructura contratada por el dojo. Cloudflare (Estados Unidos)
+            está delante del sitio para cifrar la conexión y bloquear ataques; ve la dirección IP y
+            las páginas visitadas, y no instala cookies. Si aceptas Google Analytics,
             Google puede tratar datos en el extranjero bajo sus términos y las salvaguardas
             aplicables. Usamos YouTube en modo <code>youtube-nocookie</code> cuando es posible.
           </p>
@@ -95,8 +101,9 @@ export function PrivacyPage() {
           <h2>7. Conservación</h2>
           <p>
             Mensajes de contacto: el tiempo necesario para responder y dar seguimiento (hasta 24
-            meses). Cuentas admin: mientras el servicio esté activo. Analítica: según la
-            configuración del proveedor o contadores locales del navegador.
+            meses). Cuentas admin: mientras el servicio esté activo. Registro de accesos: 30 días,
+            con borrado automático. Analítica: según la configuración del proveedor o contadores
+            locales del navegador.
           </p>
 
           <h2>8. Derechos (ARCO+)</h2>
