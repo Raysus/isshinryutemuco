@@ -15,12 +15,7 @@ Abre:
 - Sitio: http://127.0.0.1:5173/
 - Admin: http://127.0.0.1:5173/admin
 
-Credenciales por defecto (definidas en `.env`):
-
-- Email: `admin@isshinryutemuco.cl`
-- Password: `isshin-admin-2026`
-
-Cámbialas antes de producción.
+El admin se crea al arrancar con `ADMIN_EMAIL` y `ADMIN_PASSWORD` de `.env` (sin `ADMIN_PASSWORD` no se crea ninguna cuenta).
 
 ## Estructura
 

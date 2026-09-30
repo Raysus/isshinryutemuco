@@ -88,7 +88,11 @@ export function writeNews(rootDir: string, news: NewsItem[]) {
 
 export function ensureAdminUser(rootDir: string) {
   const email = (process.env.ADMIN_EMAIL ?? 'admin@isshinryutemuco.cl').toLowerCase()
-  const password = process.env.ADMIN_PASSWORD ?? 'isshin-admin-2026'
+  const password = process.env.ADMIN_PASSWORD
+  if (!password) {
+    console.warn('ADMIN_PASSWORD no definido: no se crea la cuenta admin.')
+    return
+  }
   const users = readUsers(rootDir)
   const existing = users.find((user) => user.email === email)
 
