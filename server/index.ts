@@ -18,6 +18,7 @@ import {
   type NewsItem,
 } from './store.js'
 import { registerMediaRoutes } from './media-routes.js'
+import { loginBlocked, recordLoginFailure, recordLoginSuccess } from './login-limiter.js'
 import { registerEventRoutes } from './events-routes.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -155,14 +156,17 @@ app.post('/api/auth/login', async (req, res) => {
     res.status(400).json({ error: 'Email y contraseña son obligatorios' })
     return
   }
+  if (loginBlocked(req, res, email)) return
 
   const users = readUsers(rootDir)
   const user = users.find((item) => item.email === email)
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    recordLoginFailure(req, email)
     res.status(401).json({ error: 'Credenciales inválidas' })
     return
   }
 
+  recordLoginSuccess(req)
   req.session.userId = user.id
   req.session.email = user.email
   res.json(toPublicUser(user))
