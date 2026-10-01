@@ -45,7 +45,14 @@ sleep 6
 docker compose ps isshin
 '
 
+# The VPS firewall only admits Cloudflare on 80/443, so probe Caddy on the VPS itself.
 echo "→ health"
-curl -fsS -m 20 -H "Host: isshinryutemuco.cl" "http://${HOST}/api/health"
+ssh_cmd "$REMOTE" 'for i in 1 2 3 4 5 6; do
+  if curl -fsS -k -m 10 --resolve isshinryutemuco.cl:443:127.0.0.1 https://isshinryutemuco.cl/api/health; then
+    exit 0
+  fi
+  sleep 5
+done
+exit 1'
 echo
 echo "OK"
