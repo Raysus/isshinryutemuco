@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { imageSrc } from '../lib/api'
 import { formatEventDay } from '../lib/eventFormat'
 import { useUpcomingEvents } from '../lib/useUpcomingEvents'
+import { ZoomableImage } from './ZoomableImage'
 import styles from './Events.module.css'
 
 export function Events() {
@@ -52,7 +53,7 @@ export function Events() {
                   <div>
                     <h3 className={styles.itemTitle}>{item.title}</h3>
                     {item.place ? <p className={styles.place}>{item.place}</p> : null}
-                    {src ? <img className={styles.image} src={src} alt="" loading="lazy" /> : null}
+                    {src ? <ZoomableImage className={styles.image} src={src} alt={item.title} /> : null}
                     <p className={styles.body}>{item.body}</p>
                   </div>
                 </motion.article>
