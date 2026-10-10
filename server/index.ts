@@ -26,8 +26,15 @@ const rootDir = path.resolve(__dirname, '..')
 const uploadsDir = path.join(rootDir, 'uploads')
 const port = Number(process.env.PORT ?? 3001)
 const isProd = process.env.NODE_ENV === 'production'
-const sessionSecret = process.env.SESSION_SECRET ?? 'dev-change-me-isshin-akira'
+const configuredSessionSecret = process.env.SESSION_SECRET
+if (isProd && !configuredSessionSecret) {
+  throw new Error('SESSION_SECRET must be configured in production')
+}
+const sessionSecret = configuredSessionSecret ?? 'dev-change-me-isshin-akira'
 const cookieSecure = process.env.COOKIE_SECURE === 'true'
+if (isProd && !cookieSecure) {
+  throw new Error('COOKIE_SECURE must be true in production')
+}
 
 ensureDataFiles(rootDir)
 ensureAdminUser(rootDir)
