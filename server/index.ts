@@ -57,8 +57,33 @@ app.use(
     credentials: true,
   }),
 )
-app.use(express.json())
-app.use(express.urlencoded({ extended: true }))
+
+const allowedOrigin = process.env.CORS_ORIGIN ?? 'http://127.0.0.1:5173'
+// SameSite=Lax is the primary CSRF barrier; reject cross-site browser mutations as defense in depth.
+app.use((req, res, next) => {
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    const origin = req.get('origin')
+    if (origin && origin !== allowedOrigin) {
+      res.status(403).json({ error: 'Origen no permitido' })
+      return
+    }
+    if (req.get('sec-fetch-site') === 'cross-site') {
+      res.status(403).json({ error: 'Solicitud cross-site bloqueada' })
+      return
+    }
+  }
+  next()
+})
+
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('X-Frame-Options', 'DENY')
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+  next()
+})
+app.use(express.json({ limit: '1mb' }))
+app.use(express.urlencoded({ extended: true, limit: '1mb', parameterLimit: 100 }))
 app.use(
   session({
     name: 'isshin.sid',
@@ -73,7 +98,18 @@ app.use(
     },
   }),
 )
-app.use('/uploads', express.static(uploadsDir))
+app.use(
+  '/uploads',
+  express.static(uploadsDir, {
+    dotfiles: 'deny',
+    index: false,
+    setHeaders(res) {
+      res.setHeader('X-Content-Type-Options', 'nosniff')
+      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox")
+      res.setHeader('Cache-Control', 'public, max-age=86400')
+    },
+  }),
+)
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -85,8 +121,16 @@ const upload = multer({
   }),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    if (!file.mimetype.startsWith('image/')) {
-      cb(new Error('Solo se permiten imágenes'))
+    const ext = path.extname(file.originalname).toLowerCase()
+    const allowed = new Map([
+      ['.jpg', 'image/jpeg'],
+      ['.jpeg', 'image/jpeg'],
+      ['.png', 'image/png'],
+      ['.webp', 'image/webp'],
+      ['.gif', 'image/gif'],
+    ])
+    if (allowed.get(ext) !== file.mimetype) {
+      cb(new Error('Formato inválido. Usa JPG, PNG, WebP o GIF'))
       return
     }
     cb(null, true)
@@ -104,12 +148,17 @@ const videoUpload = multer({
   limits: { fileSize: 100 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase()
-    const allowed = new Set(['.mp4', '.webm', '.mov', '.m4v'])
-    if (file.mimetype.startsWith('video/') || allowed.has(ext)) {
+    const allowed = new Map([
+      ['.mp4', new Set(['video/mp4'])],
+      ['.m4v', new Set(['video/mp4', 'video/x-m4v'])],
+      ['.webm', new Set(['video/webm'])],
+      ['.mov', new Set(['video/quicktime'])],
+    ])
+    if (allowed.get(ext)?.has(file.mimetype)) {
       cb(null, true)
       return
     }
-    cb(new Error('Solo se permiten videos MP4, WebM o MOV'))
+    cb(new Error('Formato inválido. Usa MP4, WebM o MOV con extensión y tipo MIME coincidentes'))
   },
 })
 
@@ -174,9 +223,21 @@ app.post('/api/auth/login', async (req, res) => {
   }
 
   recordLoginSuccess(req)
-  req.session.userId = user.id
-  req.session.email = user.email
-  res.json(toPublicUser(user))
+  req.session.regenerate((error) => {
+    if (error) {
+      res.status(500).json({ error: 'No se pudo iniciar sesión' })
+      return
+    }
+    req.session.userId = user.id
+    req.session.email = user.email
+    req.session.save((saveError) => {
+      if (saveError) {
+        res.status(500).json({ error: 'No se pudo iniciar sesión' })
+        return
+      }
+      res.json(toPublicUser(user))
+    })
+  })
 })
 
 app.post('/api/auth/logout', (req, res) => {
