@@ -3,6 +3,8 @@ import bcrypt from 'bcryptjs'
 import cors from 'cors'
 import express from 'express'
 import session from 'express-session'
+import { RedisStore } from 'connect-redis'
+import { redisClient } from './redis-client.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,7 +37,6 @@ const cookieSecure = process.env.COOKIE_SECURE === 'true'
 if (isProd && !cookieSecure) {
   throw new Error('COOKIE_SECURE must be true in production')
 }
-
 ensureDataFiles(rootDir)
 ensureAdminUser(rootDir)
 fs.mkdirSync(uploadsDir, { recursive: true })
@@ -88,6 +89,9 @@ app.use(
   session({
     name: 'isshin.sid',
     secret: sessionSecret,
+    ...(redisClient
+      ? { store: new RedisStore({ client: redisClient, prefix: 'isshin:sess:' }) }
+      : {}),
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -212,17 +216,17 @@ app.post('/api/auth/login', async (req, res) => {
     res.status(400).json({ error: 'Email y contraseña son obligatorios' })
     return
   }
-  if (loginBlocked(req, res, email)) return
+  if (await loginBlocked(req, res, email)) return
 
   const users = readUsers(rootDir)
   const user = users.find((item) => item.email === email)
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    recordLoginFailure(req, email)
+    await recordLoginFailure(req, email)
     res.status(401).json({ error: 'Credenciales inválidas' })
     return
   }
 
-  recordLoginSuccess(req)
+  await recordLoginSuccess(req)
   req.session.regenerate((error) => {
     if (error) {
       res.status(500).json({ error: 'No se pudo iniciar sesión' })

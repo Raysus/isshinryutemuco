@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "connect-redis": "^9.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
@@ -23,7 +24,8 @@
     "multer": "^2.2.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.2"
+    "react-router-dom": "^7.18.2",
+    "redis": "^5.8.2"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
