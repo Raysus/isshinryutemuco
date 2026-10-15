@@ -74,7 +74,7 @@ export const infoPages: InfoPageContent[] = [
           { title: 'Tatsuo Shimabuku' },
           { title: 'Angi Uezu' },
           { title: 'Christopher Chase' },
-          { title: 'Carlos Alvear Torres' },
+          { title: 'Carlos Alvear Torres', text: '7º Dan' },
           { title: 'Alexis Alvear Constanzo', text: '5º Dan' },
           { title: 'Cristian Jarpa Bucher', text: '5º Dan' },
           { title: 'Mario Rodríguez De Pablo' },
