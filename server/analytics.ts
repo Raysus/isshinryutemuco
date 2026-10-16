@@ -95,11 +95,13 @@ async function saveEvent(siteId: string, rootDir: string, row: AnalyticsRow) {
 async function readRows(siteId: string, rootDir: string): Promise<AnalyticsRow[]> {
   if (!redisClient) return readFileRows(rootDir)
   const rows: AnalyticsRow[] = []
-  for await (const key of redisClient.scanIterator({ MATCH: `${siteId}:analytics:*`, COUNT: 100 })) {
-    const entry = await redisClient.hGetAll(key)
-    const count = Number.parseInt(entry.count ?? '0', 10)
-    if (!isEventType(entry.type) || !entry.day || !entry.path || !entry.source || !Number.isFinite(count)) continue
-    rows.push({ day: entry.day, type: entry.type, path: entry.path, source: entry.source, count })
+  for await (const keys of redisClient.scanIterator({ MATCH: `${siteId}:analytics:*`, COUNT: 100 })) {
+    for (const key of keys) {
+      const entry = await redisClient.hGetAll(key)
+      const count = Number.parseInt(entry.count ?? '0', 10)
+      if (!isEventType(entry.type) || !entry.day || !entry.path || !entry.source || !Number.isFinite(count)) continue
+      rows.push({ day: entry.day, type: entry.type, path: entry.path, source: entry.source, count })
+    }
   }
   return rows
 }
