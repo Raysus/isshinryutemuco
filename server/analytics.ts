@@ -75,7 +75,10 @@ async function saveEvent(siteId: string, rootDir: string, row: AnalyticsRow) {
     const key = `${siteId}:analytics:${row.day}:${digest}`
     await redisClient
       .multi()
-      .hSet(key, { day: row.day, type: row.type, path: row.path, source: row.source })
+      .hSet(key, 'day', row.day)
+      .hSet(key, 'type', row.type)
+      .hSet(key, 'path', row.path)
+      .hSet(key, 'source', row.source)
       .hIncrBy(key, 'count', 1)
       .expire(key, RETENTION_DAYS * 24 * 60 * 60)
       .exec()
