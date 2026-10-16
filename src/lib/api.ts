@@ -1,3 +1,11 @@
+export type AnalyticsDashboard = {
+  days: number
+  totals: { pageViews: number; trialClicks: number; socialClicks: number; navClicks: number }
+  bySource: { type: 'trial_click' | 'social_click' | 'nav_click'; source: string; count: number }[]
+  byPage: { path: string; count: number }[]
+  byDay: { day: string; pageViews: number; clicks: number }[]
+}
+
 export type NewsItem = {
   id: string
   title: string
@@ -103,6 +111,14 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }),
+  trackAnalyticsEvent: (event: { type: 'page_view' | 'trial_click' | 'social_click' | 'nav_click'; path: string; source: string }) =>
+    request<void>('/api/analytics/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(event),
+    }),
+  getAnalytics: (days: 7 | 30) =>
+    request<AnalyticsDashboard>(`/api/admin/analytics?days=${days}`),
   listNews: () => request<NewsItem[]>('/api/news'),
   createNews: (formData: FormData) =>
     request<NewsItem>('/api/news', {

@@ -20,8 +20,7 @@ export function CookieBanner() {
   return (
     <div className={styles.banner} role="dialog" aria-label="Consentimiento de cookies">
       <p>
-        Usamos cookies esenciales para el panel de administración. La analítica (si está
-        configurada) solo se activa si la aceptas.{' '}
+        La analítica registra visitas y clics de forma agregada. Solo se activa si la aceptas.{' '}
         <Link to="/privacidad">Privacidad</Link>
       </p>
       <div className={styles.actions}>

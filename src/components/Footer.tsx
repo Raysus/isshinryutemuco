@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { footer, navLinks, site } from '../content'
 import { withBase } from '../lib/paths'
+import { trackSocialClick } from '../lib/analytics'
 import styles from './Footer.module.css'
 
 const exploreLinks = navLinks.filter((link) => link.href.startsWith('/#'))
@@ -17,6 +18,10 @@ export function Footer() {
           <a className={styles.email} href={`mailto:${footer.email}`}>
             {footer.email}
           </a>
+          <nav className={styles.socials} aria-label="Redes sociales">
+            <a href="https://web.facebook.com/Karate.Kobudo.Temuco?locale=es_LA" target="_blank" rel="noopener noreferrer" onClick={() => trackSocialClick('facebook')}>Facebook</a>
+            <a href="https://www.instagram.com/karate.kobudo.temuco/" target="_blank" rel="noopener noreferrer" onClick={() => trackSocialClick('instagram')}>Instagram</a>
+          </nav>
           <a
             className={styles.whatsapp}
             href={site.whatsapp.href}

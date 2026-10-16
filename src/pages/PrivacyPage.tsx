@@ -4,7 +4,7 @@ import { Header } from '../components/Header'
 import { footer, site } from '../content'
 import styles from './PrivacyPage.module.css'
 
-const UPDATED = '30 de septiembre de 2026'
+const UPDATED = '16 de octubre de 2026'
 
 export function PrivacyPage() {
   return (
@@ -31,8 +31,7 @@ export function PrivacyPage() {
             <li>Datos de contacto que nos envías por WhatsApp, teléfono o correo (nombre, número, mensaje).</li>
             <li>Cuenta de administración del sitio (correo y contraseña hasheada) para publicar noticias.</li>
             <li>
-              Datos de navegación agregados si aceptas analítica (visitas y clics; Google Analytics
-              solo con consentimiento).
+              Conteos agregados de páginas visitadas y clics si aceptas analítica; estas métricas no guardan identificadores personales.
             </li>
             <li>Cookies/sesión técnicas del panel admin.</li>
             <li>
@@ -102,8 +101,7 @@ export function PrivacyPage() {
           <p>
             Mensajes de contacto: el tiempo necesario para responder y dar seguimiento (hasta 24
             meses). Cuentas admin: mientras el servicio esté activo. Registro de accesos: 30 días,
-            con borrado automático. Analítica: según la configuración del proveedor o contadores
-            locales del navegador.
+            con borrado automático. Métricas agregadas de navegación: 90 días; Google Analytics, si está habilitado, según su configuración.
           </p>
 
           <h2>8. Derechos (ARCO+)</h2>

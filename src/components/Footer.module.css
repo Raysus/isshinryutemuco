@@ -96,3 +96,7 @@
   color: #6f6f6a;
   font-size: 0.82rem;
 }
+
+.socials { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.5rem; }
+.socials a { display:inline-flex; align-items:center; padding:.5rem .8rem; border:1px solid #c9a84a; border-radius:999px; color:#c9a84a; font-weight:700; text-decoration:none; }
+.socials a:hover { color:#fff; }

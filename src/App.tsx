@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { CookieBanner } from './components/CookieBanner'
+import { AnalyticsTracker } from './components/AnalyticsTracker'
 import { infoPages } from './content/pages'
 import { AdminAccountPage } from './pages/AdminAccountPage'
 import { AdminLoginPage } from './pages/AdminLoginPage'
@@ -18,6 +19,7 @@ function App() {
         basename={import.meta.env.BASE_URL === '/' ? undefined : import.meta.env.BASE_URL.slice(0, -1)}
       >
         <CookieBanner />
+        <AnalyticsTracker />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/privacidad" element={<PrivacyPage />} />

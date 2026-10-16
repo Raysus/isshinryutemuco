@@ -216,3 +216,24 @@
   object-fit: cover;
   background: #111;
 }
+
+.statsHeading { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; }
+.rangeButtons { display:flex; gap:.4rem; }
+.rangeButton,.rangeActive { border:1px solid var(--color-line); padding:.5rem .75rem; font:inherit; cursor:pointer; background:transparent; color:var(--color-text); }
+.rangeActive { background:var(--color-accent); border-color:var(--color-accent); color:#fff; }
+.kpiGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); gap:.75rem; margin:1rem 0 1.5rem; }
+.kpi { display:grid; gap:.4rem; border:1px solid var(--color-line); padding:1rem; }
+.kpi span,.kpi small { color:var(--color-muted); }
+.kpi strong { font-size:clamp(1.5rem,3vw,2rem); line-height:1.1; }
+.statsColumns { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1.25rem; }
+.statsSection { min-width:0; margin-top:.75rem; }
+.statsTitle { margin:0 0 .8rem; font-size:1.1rem; }
+.statsList { list-style:none; margin:0; padding:0; display:grid; }
+.statsRow { display:flex; justify-content:space-between; gap:1rem; padding:.65rem 0; border-top:1px solid var(--color-line); }
+.statsRow span { overflow-wrap:anywhere; }
+.dayChart { display:grid; grid-template-columns:repeat(14,minmax(0,1fr)); gap:.35rem; height:8rem; align-items:end; }
+.dayColumn { min-width:0; height:100%; display:grid; grid-template-rows:1fr auto; gap:.25rem; text-align:center; color:var(--color-muted); }
+.dayBarTrack { height:100%; display:flex; align-items:end; background:color-mix(in srgb,var(--color-line) 30%,transparent); }
+.dayBar { width:100%; min-height:0; background:var(--color-accent); }
+.dayColumn small { font-size:.62rem; }
+@media (max-width:520px) { .dayChart { gap:.18rem; } .dayColumn small { font-size:.55rem; } }

@@ -22,6 +22,7 @@ import {
 import { registerMediaRoutes } from './media-routes.js'
 import { loginBlocked, recordLoginFailure, recordLoginSuccess } from './login-limiter.js'
 import { registerEventRoutes } from './events-routes.js'
+import { registerAnalyticsRoutes } from './analytics.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
@@ -363,6 +364,7 @@ app.put('/api/news/:id', requireAuth, upload.single('image'), (req, res) => {
 
 registerMediaRoutes(app, rootDir, requireAuth, upload, videoUpload)
 registerEventRoutes(app, rootDir, requireAuth, upload)
+registerAnalyticsRoutes(app, rootDir, 'isshin', requireAuth)
 
 app.delete('/api/news/:id', requireAuth, (req, res) => {
   const news = readNews(rootDir)

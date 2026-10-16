@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { navLinks, site } from '../content'
-import { trackTrialClassClick } from '../lib/analytics'
+import { trackNavigationClick, trackTrialClassClick } from '../lib/analytics'
 import { assetUrl, withBase } from '../lib/paths'
 import { AccountMenu } from './AccountMenu'
 import styles from './Header.module.css'
@@ -47,7 +47,7 @@ export function Header() {
                   key={link.href}
                   to={link.href}
                   className={styles.link}
-                  onClick={() => setOpen(false)}
+                  onClick={() => { trackNavigationClick(link.label); setOpen(false) }}
                 >
                   {link.label}
                 </Link>
@@ -56,7 +56,7 @@ export function Header() {
                   key={link.href}
                   href={withBase(link.href)}
                   className={styles.link}
-                  onClick={() => setOpen(false)}
+                  onClick={() => { trackNavigationClick(link.label); setOpen(false) }}
                 >
                   {link.label}
                 </a>
