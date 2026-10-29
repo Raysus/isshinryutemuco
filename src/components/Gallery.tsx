@@ -1,6 +1,7 @@
 
 import { imageSrc } from '../lib/api'
 import { useMedia } from '../lib/useMedia'
+import { ZoomableImage } from './ZoomableImage'
 import styles from './Gallery.module.css'
 
 export function Gallery() {
@@ -24,7 +25,14 @@ export function Gallery() {
             {gallery.map((item) => {
               const src = imageSrc(item.imageUrl)
               if (!src) return null
-              return <img key={item.id} src={src} alt={item.alt} loading="lazy" />
+              return (
+                <ZoomableImage
+                  key={item.id}
+                  src={src}
+                  alt={item.alt}
+                  className={styles.imageButton}
+                />
+              )
             })}
           </div>
         ) : null}
