@@ -20,7 +20,7 @@ export function CookieBanner() {
   return (
     <div className={styles.banner} role="dialog" aria-label="Consentimiento de cookies">
       <p>
-        La analítica registra visitas y clics de forma agregada. Solo se activa si la aceptas.{' '}
+        La analítica registra visitas, clics y país/región aproximados de forma agregada. Solo se activa si la aceptas.{' '}
         <Link to="/privacidad">Privacidad</Link>
       </p>
       <div className={styles.actions}>

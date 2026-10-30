@@ -31,7 +31,7 @@ export function PrivacyPage() {
             <li>Datos de contacto que nos envías por WhatsApp, teléfono o correo (nombre, número, mensaje).</li>
             <li>Cuenta de administración del sitio (correo y contraseña hasheada) para publicar noticias.</li>
             <li>
-              Conteos agregados de páginas visitadas y clics si aceptas analítica; estas métricas no guardan identificadores personales.
+              Conteos agregados de páginas visitadas, clics y país/región aproximados si aceptas analítica. El panel no guarda IP ni identificadores personales para estas métricas.
             </li>
             <li>Cookies/sesión técnicas del panel admin.</li>
             <li>
@@ -101,7 +101,7 @@ export function PrivacyPage() {
           <p>
             Mensajes de contacto: el tiempo necesario para responder y dar seguimiento (hasta 24
             meses). Cuentas admin: mientras el servicio esté activo. Registro de accesos: 30 días,
-            con borrado automático. Métricas agregadas de navegación: 90 días; Google Analytics, si está habilitado, según su configuración.
+            con borrado automático. Métricas agregadas de navegación y ubicación aproximada: 90 días; Google Analytics, si está habilitado, según su configuración.
           </p>
 
           <h2>8. Derechos (ARCO+)</h2>

@@ -100,6 +100,14 @@ export function AdminStatsPage() {
 
             <div className={styles.statsColumns}>
               <section className={styles.statsSection}>
+                <h3 className={styles.statsTitle}>País y región aproximados</h3>
+                {stats.byLocation.length === 0 ? <p className={styles.help}>Aún no hay ubicaciones disponibles. Cloudflare debe enviar los encabezados de país y región.</p> :
+                  <ul className={styles.statsList}>{stats.byLocation.slice(0, 12).map((item) => {
+                    const countryName = new Intl.DisplayNames(['es'], { type: 'region' }).of(item.country) ?? item.country
+                    return <li className={styles.statsRow} key={`${item.country}-${item.region}`}><span>{item.region ? `${item.region} · ` : ''}{countryName}</span><strong>{item.count}</strong></li>
+                  })}</ul>}
+              </section>
+              <section className={styles.statsSection}>
                 <h3 className={styles.statsTitle}>Dónde hicieron clic</h3>
                 {stats.bySource.length === 0 ? <p className={styles.help}>Aún no hay clics registrados con consentimiento.</p> :
                   <ul className={styles.statsList}>{stats.bySource.map((item) => (

@@ -3,6 +3,7 @@ export type AnalyticsDashboard = {
   totals: { pageViews: number; trialClicks: number; socialClicks: number; navClicks: number }
   bySource: { type: 'trial_click' | 'social_click' | 'nav_click'; source: string; count: number }[]
   byPage: { path: string; count: number }[]
+  byLocation: { country: string; region: string; count: number }[]
   byDay: { day: string; pageViews: number; clicks: number }[]
 }
 

@@ -5,13 +5,14 @@ import type { Express, Request, RequestHandler, Response } from 'express'
 import { redisClient } from './redis-client.js'
 
 type EventType = 'page_view' | 'trial_click' | 'social_click' | 'nav_click'
-type AnalyticsRow = { day: string; type: EventType; path: string; source: string; count: number }
+type AnalyticsRow = { day: string; type: EventType; path: string; source: string; country?: string; region?: string; count: number }
 
 export type AnalyticsDashboard = {
   days: number
   totals: { pageViews: number; trialClicks: number; socialClicks: number; navClicks: number }
   bySource: { type: 'trial_click' | 'social_click' | 'nav_click'; source: string; count: number }[]
   byPage: { path: string; count: number }[]
+  byLocation: { country: string; region: string; count: number }[]
   byDay: { day: string; pageViews: number; clicks: number }[]
 }
 
@@ -52,6 +53,15 @@ function isEventType(value: unknown): value is EventType {
   return typeof value === 'string' && allowedTypes.has(value as EventType)
 }
 
+function locationFromHeaders(req: Request) {
+  const rawCountry = req.get('cf-ipcountry')?.trim().toUpperCase() ?? ''
+  const country = /^[A-Z]{2}$/.test(rawCountry) && rawCountry !== 'XX' ? rawCountry : ''
+  const rawRegion = req.get('cf-region')?.trim() ?? ''
+  const rawRegionCode = req.get('cf-region-code')?.trim() ?? ''
+  const region = (rawRegion || rawRegionCode).replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 80)
+  return { country, region }
+}
+
 function limited(req: Request) {
   const now = Date.now()
   const key = req.ip || 'unknown'
@@ -70,7 +80,7 @@ function limited(req: Request) {
 async function saveEvent(siteId: string, rootDir: string, row: AnalyticsRow) {
   if (redisClient) {
     const digest = createHash('sha256')
-      .update(`${row.day}|${row.type}|${row.path}|${row.source}`)
+      .update(`${row.day}|${row.type}|${row.path}|${row.source}|${row.country ?? ''}|${row.region ?? ''}`)
       .digest('hex')
     const key = `${siteId}:analytics:${row.day}:${digest}`
     await redisClient
@@ -79,6 +89,8 @@ async function saveEvent(siteId: string, rootDir: string, row: AnalyticsRow) {
       .hSet(key, 'type', row.type)
       .hSet(key, 'path', row.path)
       .hSet(key, 'source', row.source)
+      .hSet(key, 'country', row.country ?? '')
+      .hSet(key, 'region', row.region ?? '')
       .hIncrBy(key, 'count', 1)
       .expire(key, RETENTION_DAYS * 24 * 60 * 60)
       .exec()
@@ -86,7 +98,7 @@ async function saveEvent(siteId: string, rootDir: string, row: AnalyticsRow) {
   }
 
   const rows = readFileRows(rootDir).filter((item) => item.day >= retentionFloor())
-  const current = rows.find((item) => item.day === row.day && item.type === row.type && item.path === row.path && item.source === row.source)
+  const current = rows.find((item) => item.day === row.day && item.type === row.type && item.path === row.path && item.source === row.source && (item.country ?? '') === (row.country ?? '') && (item.region ?? '') === (row.region ?? ''))
   if (current) current.count += 1
   else rows.push(row)
   writeFileRows(rootDir, rows)
@@ -100,7 +112,7 @@ async function readRows(siteId: string, rootDir: string): Promise<AnalyticsRow[]
       const entry = await redisClient.hGetAll(key)
       const count = Number.parseInt(entry.count ?? '0', 10)
       if (!isEventType(entry.type) || !entry.day || !entry.path || !entry.source || !Number.isFinite(count)) continue
-      rows.push({ day: entry.day, type: entry.type, path: entry.path, source: entry.source, count })
+      rows.push({ day: entry.day, type: entry.type, path: entry.path, source: entry.source, country: entry.country || undefined, region: entry.region || undefined, count })
     }
   }
   return rows
@@ -117,11 +129,16 @@ function buildDashboard(rows: AnalyticsRow[], days: number): AnalyticsDashboard 
   const pages = new Map<string, number>()
   const sources = new Map<string, number>()
   const daily = new Map<string, { pageViews: number; clicks: number }>()
+  const locations = new Map<string, number>()
 
   for (const row of selected) {
     if (row.type === 'page_view') {
       totals.pageViews += row.count
       pages.set(row.path, (pages.get(row.path) ?? 0) + row.count)
+      if (row.country) {
+        const key = `${row.country}|${row.region ?? ''}`
+        locations.set(key, (locations.get(key) ?? 0) + row.count)
+      }
     } else {
       if (row.type === 'trial_click') totals.trialClicks += row.count
       else if (row.type === 'social_click') totals.socialClicks += row.count
@@ -155,6 +172,10 @@ function buildDashboard(rows: AnalyticsRow[], days: number): AnalyticsDashboard 
     byPage: [...pages.entries()]
       .map(([page, count]) => ({ path: page, count }))
       .sort((a, b) => b.count - a.count),
+    byLocation: [...locations.entries()].map(([key, count]) => {
+      const [country, region] = key.split('|')
+      return { country, region, count }
+    }).sort((a, b) => b.count - a.count),
     byDay,
   }
 }
@@ -177,7 +198,8 @@ export function registerAnalyticsRoutes(app: Express, rootDir: string, siteId: '
       return
     }
     const day = new Date().toISOString().slice(0, 10)
-    await saveEvent(siteId, rootDir, { day, type, path: rawPath, source: rawSource, count: 1 })
+    const location = type === 'page_view' ? locationFromHeaders(req) : { country: '', region: '' }
+    await saveEvent(siteId, rootDir, { day, type, path: rawPath, source: rawSource, country: location.country || undefined, region: location.region || undefined, count: 1 })
     res.status(204).end()
   })
 
